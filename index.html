@@ -286,6 +286,7 @@ ul.cl{padding:0 18px 0 0;margin:0 0 14px;line-height:1.9;color:var(--mute);font-
   <div class="row"><span class="m"><b>تعتيم الهاتف أثناء العرض</b><small>بيخفض سطوع شاشة الهاتف لأدنى حد</small></span><label class="tg"><input type="checkbox" id="tdm"><i></i></label></div>
   <div class="row"><span class="m"><b>جودة الرسوم</b><small>إذا الواجهة بطيئة اختر «خفيفة»</small></span><div class="chips" id="pqc" style="margin:0"><button data-q="auto">تلقائي</button><button data-q="high">عالية</button><button data-q="low">خفيفة</button></div></div>
   <div class="row"><span class="m"><b>Android Auto</b><small id="aast">—</small></span><button class="btn gh" id="aab" style="flex:none;padding:9px 16px">فتح</button></div>
+  <div class="row"><span class="m"><b>التفاصيل الفنية</b><small>مصدر التثبيت وإصدار Android Auto، تفيد الدعم</small></span><button class="btn gh" id="dgb" style="flex:none;padding:9px 16px">عرض</button></div>
   <div class="row"><span class="m"><b>جودة العرض وملاءمة الصورة وإعادة الاتصال</b><small>بتشتغل مع عرض الصفحة على السيارة</small></span><span class="soon">قريباً</span></div>
  </div></div>
 
@@ -340,6 +341,7 @@ ul.cl{padding:0 18px 0 0;margin:0 0 14px;line-height:1.9;color:var(--mute);font-
 <div class="gate" id="cons" style="z-index:120" hidden><div class="gc glass" style="text-align:right"><h2 style="text-align:center">قبل ما تبلّش</h2>
  <ul class="cl"><li>دربك مشغّل لاشتراك IPTV الخاص بك، وأنت المسؤول عن اشتراكك ومحتواه.</li><li>الراديو والقنوات بتنعرض من مصادر عامة أو من الإدارة، ودربك ما بيحفظ أي بث.</li><li>ما بنجمع موقعك ولا رحلاتك. موقعك بيُستخدم داخل جهازك فقط لحساب أوقات الصلاة.</li><li>بنحفظ إيميلك وحالة اشتراكك ومعرّف جهازك على خوادمنا لتفعيل حسابك فقط.</li><li>استخدام التطبيق أثناء القيادة مسؤوليتك، والتزم بقوانين السير.</li></ul>
  <button class="btn" id="consb" style="width:100%">موافق</button></div></div>
+<div class="gate" id="dgm" style="z-index:110" hidden><div class="gc glass" style="text-align:right"><h2 style="text-align:center">التفاصيل الفنية</h2><textarea id="dgt" readonly style="height:280px;font-size:13px;line-height:1.7"></textarea><button class="btn" id="dgc">نسخ</button><button id="dgx" style="color:var(--mute)">إغلاق</button></div></div>
 <div class="gate" id="bkm" style="z-index:110" hidden><div class="gc glass"><h2 id="bkh">نسخة احتياطية</h2><textarea id="bkt" dir="ltr" style="height:150px"></textarea><button class="btn" id="bkgo">استرجاع</button><button id="bkc" style="color:var(--mute)">إغلاق</button></div></div>
 <div class="land" id="land" hidden>
  <header class="lh"><div class="lg"><span class="lgi" role="img" aria-label="شعار دربك" style="width:42px;height:42px"></span><span>دربك</span></div><div class="lhb"><button class="btn gh" id="lgi">تسجيل دخول</button><button class="btn" id="lst2">ابدأ مجاناً</button></div></header>
@@ -615,7 +617,7 @@ setInterval(cdTick,1000);
 
 /* ===== الإعدادات ومركز الأذونات ===== */
 var PS=null;
-var PERM=[["notif","الإشعارات","لتشغيل الخدمات بالخلفية وإظهار التنبيهات"],["loc","الموقع","لأوقات الصلاة حسب مكانك (أثناء استخدام التطبيق)"],["locBg","الموقع طوال الوقت","لتسجيل الرحلات. اختر «السماح طوال الوقت»"],["bt","البلوتوث","للاتصال بقطعة OBD"],["battery","استثناء توفير البطارية","حتى ما يوقف الهاتف التطبيق"],["bg","العمل بالخلفية والتشغيل التلقائي","فعّله من صفحة النظام، وبعدين اضغط «تم»"]];
+var PERM=[["notif","الإشعارات","لتشغيل الخدمات بالخلفية وإظهار التنبيهات"],["loc","الموقع","لأوقات الصلاة حسب مكانك (أثناء استخدام التطبيق)"],["locBg","الموقع طوال الوقت","لتسجيل الرحلات. اختر «السماح طوال الوقت»"],["bt","البلوتوث","للاتصال بقطعة OBD"],["battery","استثناء توفير البطارية","حتى ما يوقف الهاتف التطبيق"],["bg","العمل بالخلفية والتشغيل التلقائي","فعّله من صفحة النظام، وبعدين اضغط «تم»"],["src","مصدر التثبيت لأندرويد أوتو","لازم يكون Google Play. ثبّت دربك عن طريق «دربك المثبّت»"]];
 function permOk(k){return k=="bg"?!!D.bgok:(PS?!!PS[k]:false)}
 function missTxt(n){return n==1?"ينقص إذن واحد":n==2?"ينقص إذنان":n<=10?"ينقص "+n+" أذونات":"ينقص "+n+" إذناً"}
 function permsRefresh(){PS=null;if(window.DarbNative&&DarbNative.perms){try{PS=JSON.parse(DarbNative.perms())}catch(e){}}drawPerms()}
@@ -653,6 +655,9 @@ $("bkgo").onclick=function(){try{var o=JSON.parse($("bkt").value);if(o.app!="dar
 $("bkc").onclick=function(){$("bkm").hidden=true};
 $("consb").onclick=function(){D.consent=1;save();$("cons").hidden=true};
 $("lpriv").onclick=function(){$("cons").hidden=false};
+$("dgb").onclick=function(){$("dgt").value=(window.DarbNative&&DarbNative.diag)?DarbNative.diag():"التفاصيل الفنية متاحة داخل تطبيق دربك للأندرويد (النسخة 0.4.0 أو أحدث).";$("dgm").hidden=false};
+$("dgc").onclick=function(){var t=$("dgt").value;(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("تم النسخ ✓")}).catch(function(){$("dgt").select()})};
+$("dgx").onclick=function(){$("dgm").hidden=true};
 if(!D.consent)$("cons").hidden=false;
 permsRefresh();
 function openObd(){$("obd").hidden=false;oUI();drawTr();drawDtc(null);clearInterval(odt);odt=setInterval(sim,700)}
