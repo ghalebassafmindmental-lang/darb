@@ -331,6 +331,7 @@ ul.cl{padding:0 18px 0 0;margin:0 0 14px;line-height:1.9;color:var(--mute);font-
   <div class="row"><span class="m"><b>الحساب</b></span><b id="acm" dir="ltr" style="font-size:14px">—</b></div>
   <div class="row"><span class="m"><b>الاشتراك</b></span><b id="acl">—</b></div>
   <div class="row"><span class="m"><b>كود تفعيل</b></span><span style="display:flex;gap:6px"><input id="rc" dir="ltr" placeholder="XXXX-XXXX-XXXX" style="width:150px"><button class="btn" id="rcb" style="padding:9px 14px">تفعيل</button></span></div>
+  <div class="row" id="admrow" hidden><span class="m"><b>لوحة الإدارة</b><small>بتظهر لحسابات الإدارة فقط. زر الرجوع بيرجعك للتطبيق</small></span><button class="btn" id="admb" style="padding:9px 16px">فتح</button></div>
   <div class="row"><span class="m"><b>تسجيل الخروج</b></span><button class="btn" id="lgo" style="padding:9px 16px">خروج</button></div>
  </div></div>
 
@@ -534,7 +535,7 @@ function applyQ(){document.documentElement.classList.toggle("lite",QL>=1);if(win
 QL=qInit();applyQ();
 /* ===== الحسابات والترخيص (Supabase) ===== */
 var CH=[],SI=[],PUB=null,LT="month",PREVIEW=false,SB={url:"https://pncbdqziuigvbhahngpb.supabase.co",key:"sb_publishable_6-ZQnHAFl0eMpXvLk96G-Q_ycQxRgat"},AU=null,LC=null,gm="login",lastChk=0;
-var GE={bad_credentials:"الإيميل أو كلمة السر غلط",invalid_credentials:"الإيميل أو كلمة السر غلط",email_exists:"هالإيميل مسجّل مسبقاً",bad_email:"الإيميل غير صحيح",bad_password:"كلمة السر لازم 6 أحرف على الأقل",device_limit:"الحساب مربوط بجهاز ثاني. اطلب من الإدارة فك الربط",device_used:"هذا الجهاز استخدم فترة تجريبية سابقاً. سجّل الدخول بحسابك",no_license:"الحساب غير مفعّل، تواصل مع الإدارة",suspended:"هالحساب موقوف",too_many_requests:"محاولات كثيرة، انتظر شوي",over_request_rate_limit:"محاولات كثيرة، انتظر شوي",maintenance:"التطبيق تحت الصيانة حالياً",bad_code:"الكود غير صحيح أو مستخدم",no_device:"تعذّر تحديد الجهاز"};
+var GE={bad_credentials:"الإيميل أو كلمة السر غلط",invalid_credentials:"الإيميل أو كلمة السر غلط",email_exists:"هالإيميل مسجّل مسبقاً",bad_email:"الإيميل غير صحيح",bad_password:"كلمة السر لازم 6 أحرف على الأقل",device_limit:"الحساب مربوط بجهاز ثاني. تواصل مع الإدارة لفك الربط",device_used:"هذا الجهاز استخدم فترة تجريبية سابقاً. سجّل الدخول بحسابك",no_license:"الحساب غير مفعّل، تواصل مع الإدارة",suspended:"هالحساب موقوف",too_many_requests:"محاولات كثيرة، انتظر شوي",over_request_rate_limit:"محاولات كثيرة، انتظر شوي",maintenance:"التطبيق تحت الصيانة حالياً",bad_code:"الكود غير صحيح أو مستخدم",no_device:"تعذّر تحديد الجهاز"};
 function ls(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 AU=ls("darb_auth");LC=ls("darb_lic");CH=ls("darb_chl")||[];SI=ls("darb_si")||[];PUB=ls("darb_pub");
 function devId(){if(window.DarbNative&&DarbNative.deviceId)try{return String(DarbNative.deviceId())}catch(e){}var d=ls("darb_dev");if(!d){d="w"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("darb_dev",d)}return d}
@@ -545,7 +546,7 @@ function setAU(d,em){AU={access:d.access_token,refresh:d.refresh_token,exp:Date.
 function tokenOk(force){if(!AU)return Promise.reject({status:401,error:"unauthorized"});if(!force&&AU.exp>Date.now()+6e4)return Promise.resolve(AU.access);
  return sbf("/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:jh(),body:JSON.stringify({refresh_token:AU.refresh})}).then(function(d){setAU(d,AU.email);return AU.access})}
 function rpc(n,a,retry){return tokenOk(retry).then(function(t){return sbf("/rest/v1/rpc/"+n,{method:"POST",headers:jh(t),body:JSON.stringify(a||{})})}).catch(function(e){if(e&&e.status==401&&!retry)return rpc(n,a,1);throw e})}
-function lic(){return rpc("check_license",{p_device:devId(),p_name:navigator.userAgent.slice(0,50)})}
+function lic(){return rpc("check_license",{p_device:devId(),p_name:navigator.userAgent.slice(0,50),p_alt:ls("darb_dev")||""})}
 function doLogin(em,pw){return sbf("/auth/v1/token?grant_type=password",{method:"POST",headers:jh(),body:JSON.stringify({email:em,password:pw})}).then(function(d){setAU(d,em);return lic()}).then(applyLic)}
 function doReg(em,pw){return sbf("/functions/v1/register",{method:"POST",headers:jh(),body:JSON.stringify({email:em,password:pw,device:devId()})}).then(function(){return doLogin(em,pw)})}
 function emsg(e){return GE[ec(e)]||(e&&e.status===undefined?"تعذّر الاتصال بالسيرفر":"حدث خطأ")}
@@ -558,7 +559,7 @@ function applyLic(l){ls("darb_lic",{l:l,at:Date.now()});LC={l:l,at:Date.now()};l
  if(l.status=="suspended")return gshow("block",GE.suspended);
  $("acm").textContent=AU?AU.email:"—";$("acl").textContent=(l.paid?"مشترك":"تجريبي")+" · باقي "+l.days_left+" يوم";
  if(l.status=="expired")return gshow("expired","انتهت الفترة. أدخل كود التفعيل للمتابعة");
- $("gate").hidden=true;hideLand();loadContent();if(l.announcement&&D.ann!=l.announcement){D.ann=l.announcement;save();toast(l.announcement)}}
+ $("gate").hidden=true;hideLand();loadContent();loadAdmin();if(l.announcement&&D.ann!=l.announcement){D.ann=l.announcement;save();toast(l.announcement)}}
 function chk(){if(!AU)return;lic().then(applyLic).catch(function(e){
  if(e&&e.status!==undefined&&e.status<500){var c=ec(e);
   if(c=="device_limit"||c=="no_license"){AU=null;ls("darb_auth",null);ls("darb_lic",null);gshow("login",GE[c]);return}
@@ -570,6 +571,8 @@ $("gtab").onclick=function(e){var b=e.target.closest("button");if(b)gshow(b.data
 $("gb").onclick=function(){var b=this;if(gm=="retry"){chk();return}if(gm=="expired"){redeem($("gc2").value);return}
  var em=$("ge").value.trim().toLowerCase(),pw=$("gp").value;if(!em||!pw){$("gm").textContent="اكتب الإيميل وكلمة السر";return}
  b.disabled=true;$("gm").textContent="";(gm=="reg"?doReg(em,pw):doLogin(em,pw)).then(function(){$("gp").value=""}).catch(function(e){var c=ec(e);if(c=="device_limit"||c=="no_license"){AU=null;ls("darb_auth",null)}$("gm").textContent=emsg(e)}).then(function(){b.disabled=false})};
+$("admb").onclick=function(){try{if(window.DarbNative){DarbNative.setOrientation("auto");DarbNative.setImmersive(false);if(DarbNative.setKeepAwake)DarbNative.setKeepAwake(false);if(DarbNative.setDim)DarbNative.setDim(false)}}catch(e){}location.href="admin.html"};
+function loadAdmin(){rpc("is_admin").then(function(v){$("admrow").hidden=(v!==true)}).catch(function(){})}
 $("rcb").onclick=function(){redeem($("rc").value,1)};$("lgo").onclick=function(){$("set").hidden=true;logoutA()};$("glo").onclick=logoutA;
 $("gpv").onclick=function(){$("gate").hidden=true;hideLand()};
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&AU&&Date.now()-lastChk>3e5)chk()});setInterval(function(){if(AU)chk()},18e5);
